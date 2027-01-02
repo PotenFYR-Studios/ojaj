@@ -1,4 +1,6 @@
 <!-- markdownlint-disable -->
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="ojaj logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:8b5cf6,50:ec4899,100:f97316&height=220&section=header&text=ojaj&fontSize=52&fontColor=ffffff&fontAlignY=34&animation=twinkling" width="100%" alt="ojaj banner"/>
@@ -14,6 +16,16 @@
 </div>
 
 **OneJumpAllJump** (short: **ojaj**) is a chaotic, server-side [Paper](https://papermc.io) plugin for Minecraft 26.1+ where **one player's jump launches every player on the server**: each with an independent random launch power, wrapped in particle bursts, synchronized sounds, fullscreen titles and a chat broadcast. The original Minecraft chaos plugin where physics becomes a group activity.
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Illustrated example of one player triggering a server-wide jump and the configured title.
+
+[![First jump followed by global jump](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/ojaj/)
+
+[1. First jump](docs/assets/preview.png) · [2. Global jump](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/ojaj/)
+<!-- /walkthrough -->
 
 ## ✨ What it does
 

@@ -1,0 +1,627 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Minecraft Tooling",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "ojaj",
+      "summary": "A synchronized jump plugin for Spigot servers.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Player jumps",
+            "Cooldown check",
+            "Group jump"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/main/java/in/potenfyr/ojaj/listeners/JumpListener.java",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "cooldown.seconds",
+              "Delay the next group jump."
+            ],
+            [
+              "velocity.y",
+              "Adjust the vertical force applied to players."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "enabled: true\ncooldown:\n  seconds: 2\nvelocity:\n  y: 0.42"
+        },
+        {
+          "type": "source",
+          "path": "src/main/resources/config.yml",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Join with two eligible players. Jump once, then jump again inside the cooldown. Wait two seconds and repeat to compare the result."
+        },
+        {
+          "type": "source",
+          "path": "pom.xml",
+          "text": "Maven build and dependencies"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Run a synchronized jump",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in ojaj.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Use JDK 21 and Maven. Build the plugin with Maven and locate the jar in target. Stop the server, install the jar in plugins and start a compatible Spigot server."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose a test world in the configured whitelist. Join with two eligible players. Leave trigger chance disabled for a repeatable first test."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/onejump reload\n/onejump stats"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run the commands below from an authorized in-game account. Jump once, let the cooldown expire and repeat. Compare the displayed trigger count and the second player's movement."
+        },
+        {
+          "type": "details",
+          "title": "No jump reaches the second player",
+          "text": "Check the master toggle, actual world name, permission exemptions and cooldown. Reload the YAML after editing. The toggle command itself writes to disk."
+        },
+        {
+          "type": "source",
+          "path": "src/main/resources/config.yml",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace ojaj through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Jump listener",
+            "World and cooldown checks",
+            "Velocity change",
+            "Visual feedback"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The listener guards against recursive jumps, applies the configured probability when enabled and passes velocity and visual feedback to players. The fall damage listener is separate, so test landings independently from the initial impulse."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "worlds.mode",
+              "Whitelist mode limits play to the configured worlds."
+            ],
+            [
+              "cooldown.seconds",
+              "Wait this many seconds before triggering another jump."
+            ],
+            [
+              "trigger-chance.enabled",
+              "Turn on only after confirming deterministic behavior."
+            ],
+            [
+              "fall-damage.cancel",
+              "Review landing protection before changing vertical force."
+            ],
+            [
+              "velocity.y",
+              "Test small changes with the random velocity option disabled."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Plugin lifecycle",
+          "path": "src/main/java/in/potenfyr/ojaj/OneJumpAllJump.java"
+        },
+        {
+          "type": "source",
+          "text": "Jump filters and effects",
+          "path": "src/main/java/in/potenfyr/ojaj/listeners/JumpListener.java"
+        },
+        {
+          "type": "source",
+          "text": "Cooldown tracking",
+          "path": "src/main/java/in/potenfyr/ojaj/managers/CooldownManager.java"
+        },
+        {
+          "type": "source",
+          "text": "Landing behavior",
+          "path": "src/main/java/in/potenfyr/ojaj/listeners/FallDamageListener.java"
+        }
+      ]
+    },
+    {
+      "slug": "variable-catalog",
+      "title": "Configuration reference",
+      "summary": "Inspect the settings in src/main/resources/config.yml by section. These are the checked-in examples, not the active configuration of a running server.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Compare these values with the file shipped on this branch before editing your deployment. Lists are summarized by length. Check the original file for ordering and nested entries."
+        },
+        {
+          "type": "source",
+          "text": "Open the complete configuration",
+          "path": "src/main/resources/config.yml"
+        },
+        {
+          "type": "heading",
+          "text": "Top-level values"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "enabled",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "cooldown"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "cooldown.seconds",
+              "number",
+              "2"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "velocity"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "velocity.y",
+              "number",
+              "0.42"
+            ],
+            [
+              "velocity.random.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "velocity.random.min",
+              "number",
+              "0.35"
+            ],
+            [
+              "velocity.random.max",
+              "number",
+              "1.1"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "trigger-chance"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "trigger-chance.enabled",
+              "boolean",
+              "false"
+            ],
+            [
+              "trigger-chance.chance",
+              "number",
+              "100"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "fall-damage"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "fall-damage.cancel",
+              "boolean",
+              "true"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "particles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "particles.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "particles.type",
+              "string",
+              "end_rod"
+            ],
+            [
+              "particles.amount",
+              "number",
+              "25"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "trail"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "trail.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "trail.particle",
+              "string",
+              "happy_villager"
+            ],
+            [
+              "trail.amount",
+              "number",
+              "5"
+            ],
+            [
+              "trail.duration-ticks",
+              "number",
+              "10"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "sound"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "sound.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "sound.type",
+              "string",
+              "entity_firework_rocket_launch"
+            ],
+            [
+              "sound.volume",
+              "number",
+              "1"
+            ],
+            [
+              "sound.pitch",
+              "number",
+              "1.2"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "actionbar"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "actionbar.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "actionbar.message",
+              "string",
+              "&e%player% made everybody jump!"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "titles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "titles.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "titles.title",
+              "string",
+              "&6GLOBAL JUMP"
+            ],
+            [
+              "titles.subtitle",
+              "string",
+              "&eTriggered by %player%"
+            ],
+            [
+              "titles.fadein",
+              "number",
+              "5"
+            ],
+            [
+              "titles.stay",
+              "number",
+              "30"
+            ],
+            [
+              "titles.fadeout",
+              "number",
+              "10"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "broadcast"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "broadcast.enabled",
+              "boolean",
+              "true"
+            ],
+            [
+              "broadcast.message",
+              "string",
+              "&e%player% triggered a global jump!"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "worlds"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Type",
+            "Example value"
+          ],
+          "rows": [
+            [
+              "worlds.mode",
+              "string",
+              "whitelist"
+            ],
+            [
+              "worlds.list",
+              "List",
+              "2 entries"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to ojaj reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "mvn clean package"
+        },
+        {
+          "type": "paragraph",
+          "text": "This checkout has no Actions workflow. Inspect the Maven result and test one allowed and one excluded world on a staging server. Record the server version with the result."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "src/main/resources/plugin.yml"
+        },
+        {
+          "type": "heading",
+          "text": "Manual release check"
+        },
+        {
+          "type": "paragraph",
+          "text": "There is no checked-in GitHub Actions workflow. Use the Maven result and verify behavior on a test server before releasing."
+        },
+        {
+          "type": "source",
+          "text": "Compiler and dependency versions",
+          "path": "pom.xml"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/ojaj/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "ojaj walkthrough",
+      "summary": "Illustrated example of one player triggering a server-wide jump and the configured title.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "First jump"
+        },
+        {
+          "type": "paragraph",
+          "text": "With the plugin enabled, one player jumping triggers a shared launch. The example uses the default random velocity range of 0.35 to 1.10."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "ojaj · First jump"
+        },
+        {
+          "type": "heading",
+          "text": "Global jump"
+        },
+        {
+          "type": "paragraph",
+          "text": "The group receives a launch and the configured global title identifies the player who triggered it."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "ojaj · Global jump"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}
