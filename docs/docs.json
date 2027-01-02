@@ -621,6 +621,972 @@
           "alt": "ojaj · Global jump"
         }
       ]
+    },
+    {
+      "slug": "commands-permissions",
+      "title": "Commands & Permissions",
+      "summary": "One command runs the whole plugin: /onejump, with the friendly alias /ojaj. Tab completion offers the three subcommands.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One command runs the whole plugin: /onejump, with the friendly alias /ojaj. Tab completion offers the three subcommands."
+        },
+        {
+          "type": "heading",
+          "text": "Commands"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Command",
+            "Description",
+            "Console"
+          ],
+          "rows": [
+            [
+              "/onejump",
+              "Prints the help menu (also /ojaj).",
+              "Yes"
+            ],
+            [
+              "/onejump toggle",
+              "Flips the master switch, writes it to config.yml and reloads the cached settings. Persists across restarts.",
+              "Yes"
+            ],
+            [
+              "/onejump reload",
+              "Re-reads config.yml from disk and rebuilds the cached settings.",
+              "Yes"
+            ],
+            [
+              "/onejump stats",
+              "Shows your tracked global-jump count. In-memory; resets on restart.",
+              "No, players only"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Permissions"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Permission",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "onejump.admin",
+              "op",
+              "Required for every /onejump subcommand, including stats. Without it you get “No permission.”"
+            ],
+            [
+              "onejump.bypass",
+              "false",
+              "Holders never trigger global jumps. They are still launched by everyone else's jumps, and it does not affect command access."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Behavior notes"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The permission check happens before any subcommand dispatch; there is no public, permission-free usage of the plugin.",
+            "toggle edits the real config.yml ; if you also hand-edit the file, re-check the enabled key afterwards.",
+            "reload re-reads configuration only. Jump counters and cooldown timers are kept in memory and are unaffected (cooldowns also survive, so a reload won't let players spam-trigger).",
+            "Console output of /onejump uses the same help menu; stats answers “Only players can use this.”"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration",
+      "summary": "Everything lives in plugins/OneJumpAllJump/config.yml. Reload from disk with /onejump reload; the plugin caches all values on load, so there is no per-jump config lookup.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Everything lives in plugins/OneJumpAllJump/config.yml. Reload from disk with /onejump reload; the plugin caches all values on load, so there is no per-jump config lookup."
+        },
+        {
+          "type": "heading",
+          "text": "Full example"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# OneJumpAllJump: default config.yml (generated on first run)\nenabled: true # master toggle cooldown: seconds: 2 # per-player trigger cooldown velocity: y: 0.42 # vanilla jump ≈ 0.42 random: enabled: true min: 0.35 max: 1.10 # upper bound is exclusive trigger-chance: enabled: false chance: 100 # percent (1-100) fall-damage: cancel: true # cancels fall damage while enabled particles: enabled: true type: end_rod # any Minecraft particle ID amount: 25 trail: enabled: true particle: happy_villager amount: 5 # particles per tick duration-ticks: 10 # 20 ticks = 1 second sound: enabled: true type: entity_firework_rocket_launch volume: 1.0 pitch: 1.2 actionbar: enabled: true message: '&e%player% made everybody jump!' titles: enabled: true title: '&6GLOBAL JUMP' subtitle: '&eTriggered by %player%' fadein: 5 stay: 30 fadeout: 10 broadcast: enabled: true message: '&e%player% triggered a global jump!' worlds: mode: whitelist # whitelist or blacklist list: - world - spawn"
+        },
+        {
+          "type": "heading",
+          "text": "Master toggle"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "enabled",
+              "boolean",
+              "true",
+              "Master switch. When false, no jumps trigger at all. /onejump toggle flips and saves this key."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "cooldown"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "cooldown.seconds",
+              "int",
+              "2",
+              "Minimum seconds between trigger attempts per player. Starts even if the odds roll fails."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "velocity"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "velocity.y",
+              "double",
+              "0.42",
+              "Fixed vertical velocity applied to every player. Vanilla jump ≈ 0.42."
+            ],
+            [
+              "velocity.random.enabled",
+              "boolean",
+              "true",
+              "Give each player an independent random launch power instead of the fixed value."
+            ],
+            [
+              "velocity.random.min",
+              "double",
+              "0.35",
+              "Minimum launch power."
+            ],
+            [
+              "velocity.random.max",
+              "double",
+              "1.10",
+              "Upper bound: exclusive. Values above ~0.9 launch players well above jump height."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "trigger-chance"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "trigger-chance.enabled",
+              "boolean",
+              "false",
+              "Enable probability-based triggering."
+            ],
+            [
+              "trigger-chance.chance",
+              "int (1 - 100)",
+              "100",
+              "Percent chance a passing jump actually launches the server."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "fall-damage"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "fall-damage.cancel",
+              "boolean",
+              "true",
+              "Cancels fall damage events server-wide (every entity) while enabled, not only plugin-caused falls."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "particles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "particles.enabled",
+              "boolean",
+              "true",
+              "Spawn a burst on every launched player."
+            ],
+            [
+              "particles.type",
+              "particle ID",
+              "end_rod",
+              "Any Minecraft particle ID (end_rod, flame, cloud, explosion…). Invalid IDs fall back to end_rod."
+            ],
+            [
+              "particles.amount",
+              "int",
+              "25",
+              "Particles per burst."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "trail"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "trail.enabled",
+              "boolean",
+              "true",
+              "Leave a particle trail behind launched players."
+            ],
+            [
+              "trail.particle",
+              "particle ID",
+              "happy_villager",
+              "Trail particle; invalid IDs fall back to happy_villager."
+            ],
+            [
+              "trail.amount",
+              "int",
+              "5",
+              "Particles spawned every tick."
+            ],
+            [
+              "trail.duration-ticks",
+              "int",
+              "10",
+              "Trail length in ticks (20 ticks = 1 second)."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "sound"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "sound.enabled",
+              "boolean",
+              "true",
+              "Play the synchronized jump sound."
+            ],
+            [
+              "sound.type",
+              "sound ID",
+              "entity_firework_rocket_launch",
+              "Any Minecraft sound ID; invalid IDs fall back to the firework launch."
+            ],
+            [
+              "sound.volume",
+              "float",
+              "1.0",
+              "Playback volume."
+            ],
+            [
+              "sound.pitch",
+              "float",
+              "1.2",
+              "Playback pitch."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "actionbar"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "actionbar.enabled",
+              "boolean",
+              "true",
+              "Show the hotbar message on every launch."
+            ],
+            [
+              "actionbar.message",
+              "string",
+              "'&e%player% made everybody jump!'",
+              "Supports & color codes and %player%."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "titles"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "titles.enabled",
+              "boolean",
+              "true",
+              "Show the fullscreen title + subtitle."
+            ],
+            [
+              "titles.title",
+              "string",
+              "'&6GLOBAL JUMP'",
+              "Main title line."
+            ],
+            [
+              "titles.subtitle",
+              "string",
+              "'&eTriggered by %player%'",
+              "Subtitle line."
+            ],
+            [
+              "titles.fadein",
+              "int",
+              "5",
+              "Fade-in duration in ticks."
+            ],
+            [
+              "titles.stay",
+              "int",
+              "30",
+              "Time on screen in ticks."
+            ],
+            [
+              "titles.fadeout",
+              "int",
+              "10",
+              "Fade-out duration in ticks."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "broadcast"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "broadcast.enabled",
+              "boolean",
+              "true",
+              "Announce the trigger in chat."
+            ],
+            [
+              "broadcast.message",
+              "string",
+              "'&e%player% triggered a global jump!'",
+              "Supports & color codes and %player%."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "worlds"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Description"
+          ],
+          "rows": [
+            [
+              "worlds.mode",
+              "whitelist | blacklist",
+              "whitelist",
+              "whitelist: jumps only count in listed worlds. blacklist: jumps count everywhere except listed worlds."
+            ],
+            [
+              "worlds.list",
+              "string list",
+              "[world, spawn]",
+              "World names as they appear on disk. If your main world is named differently, add it; this is the #1 'nothing happens' cause."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Parsing & fallbacks"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Particle and sound IDs are matched against the Minecraft registry ( NamespacedKey.minecraft(...) , lowercase). Unknown names fall back silently; check the server log-free behavior by testing a jump after edits.",
+            "/onejump toggle writes the new enabled value back to config.yml , so toggling survives restarts.",
+            "Alpha caveat: keys may be added or renamed between versions; keep a backup of your tuned config.yml ."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "examples",
+      "title": "Examples",
+      "summary": "Every snippet below is copy-paste ready for plugins/OneJumpAllJump/config.yml: keys straight from the shipped default, behavior straight from the source. Run /onejump reload after editing; no restart needed.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Every snippet below is copy-paste ready for plugins/OneJumpAllJump/config.yml: keys straight from the shipped default, behavior straight from the source. Run /onejump reload after editing; no restart needed."
+        },
+        {
+          "type": "heading",
+          "text": "Start here: fix your worlds"
+        },
+        {
+          "type": "paragraph",
+          "text": "The shipped config whitelists only the worlds world and spawn. If your main world is named anything else, jumps silently do nothing; this is the single most common \"the plugin is broken\" report, and the fix is one line:"
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# The one fix most servers need: name your worlds.\n# The default config only whitelists these two worlds.\n# If yours are named anything else, nothing will happen.\nworlds: mode: whitelist list: - world # <- your main world's exact folder name - spawn"
+        },
+        {
+          "type": "heading",
+          "text": "Survival-friendly tuning"
+        },
+        {
+          "type": "paragraph",
+          "text": "For a survival server where people actually built things: turn the random power off, slow the pace down, and make every second jump a coin flip instead of a certainty."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# Survival-friendly: fixed launch power, longer cooldown, 50/50 odds\nvelocity: random: enabled: false y: 0.65 # a confident hop, not a catapult cooldown: seconds: 5 trigger-chance: enabled: true chance: 50 trail: amount: 3 duration-ticks: 6"
+        },
+        {
+          "type": "heading",
+          "text": "Keep lobbies and minigames safe"
+        },
+        {
+          "type": "paragraph",
+          "text": "Switch the world filter to blacklist and the chaos applies everywhere except the listed worlds, the inverse of the whitelist default."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# Chaos everywhere EXCEPT the lobby and minigames\nworlds: mode: blacklist list: - lobby - minigames - event fall-damage: cancel: true # keep the soft landings in the survival worlds"
+        },
+        {
+          "type": "heading",
+          "text": "Full chaos"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every jump triggers, everyone launches hard, and the sky fills with end-rod sparks. One honest detail from the source: sound keys use the registry's dotted form. The shipped default entity_firework_rocket_launch matches no key and always resolves through the silent fallback to the same firework sound. The dotted form below is the real key."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# The full ojaj experience. We are not responsible for your builds.\ntrigger-chance: enabled: true chance: 100 cooldown: seconds: 1 velocity: random: enabled: true min: 0.9 max: 1.4 # exclusive, but who is checking particles: type: end_rod amount: 40 trail: amount: 10 duration-ticks: 40 sound: type: entity.firework_rocket.launch # the real registry key volume: 1.0 pitch: 1.4"
+        },
+        {
+          "type": "heading",
+          "text": "Custom messages"
+        },
+        {
+          "type": "paragraph",
+          "text": "All message keys support legacy & color codes and the %player% placeholder (the trigger player's name)."
+        },
+        {
+          "type": "code",
+          "language": "yaml",
+          "text": "# & color codes and %player% work in every message key\nactionbar: message: '&e%player% made everybody jump!' titles: enabled: true title: '&6GLOBAL JUMP' subtitle: '&eTriggered by %player%' stay: 30 broadcast: message: '&e%player% triggered a global jump!'"
+        },
+        {
+          "type": "heading",
+          "text": "Everyday commands"
+        },
+        {
+          "type": "paragraph",
+          "text": "All of these need onejump.admin (op by default); see commands & permissions."
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/onejump stats # your personal trigger count (players only, in-memory)\n/onejump toggle # flip the plugin on/off; written back to config.yml\n/onejump reload # re-read config.yml without a restart\n/ojaj # every subcommand also works under the /ojaj alias"
+        }
+      ]
+    },
+    {
+      "slug": "faq",
+      "title": "FAQ",
+      "summary": "Short answers first, details behind each question. The gameplay page documents the full mechanics.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Short answers first, details behind each question. The gameplay page documents the full mechanics."
+        },
+        {
+          "type": "details",
+          "title": "Does it work on Spigot?",
+          "text": "No. The plugin listens on PlayerJumpEvent, which is a Paper API event; Spigot doesn't have it. Use Paper or Purpur (or any fork that ships the Paper API)."
+        },
+        {
+          "type": "details",
+          "title": "Why doesn't my jump trigger anything?",
+          "text": "Walk through the guard chain, in order:Is your world allowed? Default config whitelists only world and spawn: the #1 cause of “nothing happens”.Are you inside the 2-second cooldown from an earlier attempt?Is trigger-chance enabled? Failed rolls still consume the cooldown.Do you hold onejump.bypass? Bypassed players never trigger.Is the plugin enabled at all (/onejump toggle flips it)?"
+        },
+        {
+          "type": "details",
+          "title": "Do players take fall damage?",
+          "text": "Not by default: fall-damage.cancel: true cancels fall damage server-wide, for every entity, while the plugin is enabled. It isn't scoped to plugin-caused falls. Set it to false for vanilla damage rules."
+        },
+        {
+          "type": "details",
+          "title": "Can the chaos cascade forever?",
+          "text": "No. Everyone launched by a jump is locked out of triggering for 5 ticks, so the plugin's own launches can't cause chain reactions. Each new trigger needs a real player jump, after the cooldown."
+        },
+        {
+          "type": "details",
+          "title": "Are stats saved?",
+          "text": "No, the jump counters live in memory and reset when the server restarts. /onejump reload does not clear them, but a reboot does."
+        },
+        {
+          "type": "details",
+          "title": "Is the max velocity ever used?",
+          "text": "The random roll is uniform in [min, max); the upper bound is exclusive. With defaults 0.35 - 1.10 you'll get powers just under 1.10, but never 1.10 exactly."
+        },
+        {
+          "type": "details",
+          "title": "Can the console check stats?",
+          "text": "No, /onejump stats reports a personal counter, so it's players-only. The console can still use toggle and reload."
+        },
+        {
+          "type": "details",
+          "title": "Will the config change between versions?",
+          "text": "Possibly; the plugin is in alpha. Balancing tweaks, edge-case fixes and the occasional config key change are expected. Keep a backup of your tuned config.yml and read the release notes before updating."
+        }
+      ]
+    },
+    {
+      "slug": "gameplay",
+      "title": "Gameplay",
+      "summary": "This page documents exactly what the plugin does on every jump: no hand-waving. Everything below is the real behavior of the current alpha.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "This page documents exactly what the plugin does on every jump: no hand-waving. Everything below is the real behavior of the current alpha."
+        },
+        {
+          "type": "heading",
+          "text": "The trigger"
+        },
+        {
+          "type": "paragraph",
+          "text": "The plugin listens to PlayerJumpEvent, a Paper API event that fires when a player actually jumps (not when they sprint, step or fall). That single event is the only trigger in the whole plugin; there are no commands, redstone or timers involved."
+        },
+        {
+          "type": "heading",
+          "text": "The checks, in order"
+        },
+        {
+          "type": "paragraph",
+          "text": "Before the server launches, the jumping player runs through a guard chain. The first failing check stops everything silently:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Master toggle : enabled: false disables the plugin entirely.",
+            "Re-entry lock : if you were launched within the last 5 ticks, your own jump can't start a new chain. This is what stops the chaos from feeding on itself.",
+            "Bypass permission : players with onejump.bypass never trigger global jumps (they still get launched by everyone else).",
+            "World filter : in whitelist mode jumps only count inside the listed worlds; in blacklist mode they count everywhere except the listed worlds.",
+            "Cooldown : the jumping player must have waited cooldown.seconds (default 2s) since their last attempt . The cooldown starts even if the next check fails.",
+            "Trigger chance : when enabled, a roll of 1 - 100 must be <= trigger-chance.chance . Failed rolls still consume the cooldown, so a streak of bad luck is possible by design."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The launch"
+        },
+        {
+          "type": "paragraph",
+          "text": "Once a trigger passes, every online player, including the jumper, gets their vertical velocity replaced in the same tick:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Fixed mode: velocity.y for everyone (the vanilla jump is ≈ 0.42 ).",
+            "Random mode (default): each player rolls an independent value in [velocity.random.min, velocity.random.max) . Note the upper bound is exclusive ; with the defaults 0.35 - 1.10, some players hop and some nearly leave atmosphere.",
+            "Horizontal momentum is preserved; only the Y component changes."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The spectacle"
+        },
+        {
+          "type": "paragraph",
+          "text": "Each launched player also gets, per jump:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Particles : a burst of particles.amount particles roughly one block above their feet.",
+            "Sound : sound.type played at their location with the configured volume and pitch.",
+            "Action bar : actionbar.message with %player% replaced by the trigger's name.",
+            "Title + subtitle : with the same placeholder and configured fade timings.",
+            "Trail : a repeating task spawns trail.amount particles per tick for trail.duration-ticks ticks, and stops early if the player logs off."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Finally one chat broadcast goes out to everyone announcing who started it."
+        },
+        {
+          "type": "heading",
+          "text": "Built-in safeguards"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "No infinite cascade : the 5-tick re-entry lock means plugin-launched players can't immediately re-trigger.",
+            "Opt-out : onejump.bypass removes a player from the trigger pool entirely.",
+            "Scope : world whitelist/blacklist keeps the chaos out of lobbies, events or minigames.",
+            "Soft landings : with fall-damage.cancel: true (the default) the plugin cancels fall damage events server-wide : for every entity, not only damage from its own launches. Set it to false if you want vanilla fall damage back."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Stats & persistence"
+        },
+        {
+          "type": "paragraph",
+          "text": "Every successful trigger credits +1 to the jumping player's counter (launched players don't earn stats for being yeeted). Counters live in memory only; they reset when the server restarts. /onejump reload does not clear them."
+        },
+        {
+          "type": "heading",
+          "text": "Colors & placeholders"
+        },
+        {
+          "type": "paragraph",
+          "text": "Messages (actionbar.message, titles.title, titles.subtitle, broadcast.message) support legacy & color codes and the %player% placeholder. Invalid particles.type / sound.type IDs fall back silently to end_rod and entity_firework_rocket_launch."
+        }
+      ]
+    },
+    {
+      "slug": "getting-started",
+      "title": "Getting Started",
+      "summary": "OneJumpAllJump (short: ojaj) is a server-side plugin with one job: when a player jumps, every player on the server is launched with them. This page gets it running in under five minutes.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "OneJumpAllJump (short: ojaj) is a server-side plugin with one job: when a player jumps, every player on the server is launched with them. This page gets it running in under five minutes."
+        },
+        {
+          "type": "heading",
+          "text": "Requirements"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Paper or Purpur : the plugin listens on Paper's PlayerJumpEvent , which Spigot does not provide. Forks that ship the Paper API work too.",
+            "Minecraft 26.1+ : the published builds target 26.1, 26.1.1 and 26.1.2 (the plugin is compiled against the Paper 1.21 API, api-version: 1.21 ).",
+            "Java 21+ : the jar is compiled for Java 21; any JVM that runs your server already qualifies.",
+            "Server-side only : players need no mod, resource pack or client change."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Install from Modrinth"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Grab the latest .jar from the Modrinth project page (https://modrinth.com/plugin/onejumpalljump) (or install it straight through the Modrinth App / your panel's Modrinth integration).",
+            "Drop the jar into your server's plugins/ folder.",
+            "Restart the server. A default plugins/OneJumpAllJump/config.yml is generated on first enable."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Your first global jump"
+        },
+        {
+          "type": "paragraph",
+          "text": "Join the server, walk into an allowed world (see the gotcha below) and jump. Everyone online gets launched, and you should see the default title, action bar and chat broadcast:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "GLOBAL JUMP <- title\n<dash> made everybody jump! <- action bar\ndash triggered a global jump! <- broadcast"
+        },
+        {
+          "type": "paragraph",
+          "text": "As an operator you can check your personal counter and control the plugin at any time:"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "/onejump stats # tracked jumps for you\n/onejump toggle # flip the plugin on/off\n/onejump reload # re-read config.yml"
+        },
+        {
+          "type": "heading",
+          "text": "The world-name gotcha"
+        },
+        {
+          "type": "quote",
+          "text": "The default config ships with worlds.mode: whitelist and the list [world, spawn]. If your world is named anything else, nothing will happen. Either add your world to worlds.list or switch to mode: blacklist, then run /onejump reload."
+        },
+        {
+          "type": "heading",
+          "text": "Where to next"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Gameplay & mechanics : the exact trigger chain, launch math and safeguards.",
+            "Configuration : every key in config.yml documented.",
+            "Commands & permissions : everything /onejump can do."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "OneJumpAllJump is in alpha. Expect balancing tweaks, edge-case bugs and the occasional config change between versions; feedback and testing are very welcome on GitHub Issues (https://github.com/PotenFYR-Studios/ojaj/issues)."
+        }
+      ]
+    },
+    {
+      "slug": "license",
+      "title": "License",
+      "summary": "OneJumpAllJump ships under Apache-2.0 with the Commons Clause: free to use, fork and build on, but not to sell. Here is what that means in plain language.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "OneJumpAllJump ships under Apache-2.0 with the Commons Clause: free to use, fork and build on, but not to sell. Here is what that means in plain language."
+        },
+        {
+          "type": "heading",
+          "text": "What you can do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The plugin is free for any purpose, commercial use included. You can:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Run it on any Paper or Purpur server, for yourself or for others.",
+            "Fork the repository and modify anything in it.",
+            "Self-host it and redistribute it, in original or modified form.",
+            "Build products or services around it: hosting, setup services, management tools, custom configs."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "What you cannot do"
+        },
+        {
+          "type": "paragraph",
+          "text": "The Commons Clause adds a selling limit on top of Apache-2.0. You cannot:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Sell the software itself: offering the plugin jar as your paid product.",
+            "Charge for a product or service whose value derives entirely or substantially from the plugin's own functionality.",
+            "Use PotenFYR names, logos or trademarks to brand a derivative."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Running a Minecraft server, or a hosting company whose servers have OneJumpAllJump installed, is fine: customers pay for servers, support and uptime, not for the plugin."
+        },
+        {
+          "type": "heading",
+          "text": "License notices"
+        },
+        {
+          "type": "paragraph",
+          "text": "If you redistribute the plugin, keep the license notices with it, including the Commons Clause text. The LICENSE file (https://github.com/PotenFYR-Studios/ojaj/blob/master/LICENSE) (plus the COMMONS-CLAUSE (https://github.com/PotenFYR-Studios/ojaj/blob/master/COMMONS-CLAUSE) file) in the repository is the authoritative text; this page is a summary and never overrides it."
+        },
+        {
+          "type": "paragraph",
+          "text": "Licensing questions: support@potenfyr.in."
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "OneJumpAllJump (ojaj)",
+      "summary": "One plugin, one rule: when one player jumps, every online player jumps with them. A chaotic community plugin for Paper and Purpur servers that turns the smallest movement into a synchronized server-wide launch, built for chaos events, community streams and memes - with real guardrails underneath.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "One plugin, one rule: when one player jumps, every online player jumps with them. A chaotic community plugin for Paper and Purpur servers that turns the smallest movement into a synchronized server-wide launch, built for chaos events, community streams and memes - with real guardrails underneath."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Synchronized launches - every online player is launched the moment a permitted player jumps, with matched velocity so everyone flies the same height.",
+            "Per-player controls - operators can toggle the effect server-wide or per-player, check their personal jump counter, and reload configuration live.",
+            "Freedom-preserving options - creative/spectator players can be excluded, and a blacklist can protect spawn, minigame or event worlds from the chaos.",
+            "Server-safe by design - the effect only triggers from a real jump event, never from sneaking, stepping or falling."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Requirements"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Column 1",
+            "Column 2"
+          ],
+          "rows": [
+            [
+              "Server",
+              "Paper, Purpur or forks that ship the Paper API (Spigot is not enough)"
+            ],
+            [
+              "Minecraft",
+              "26.1 and newer"
+            ],
+            [
+              "Java",
+              "21 or newer"
+            ],
+            [
+              "Client",
+              "Vanilla - nothing to install for players"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Download the latest .jar from the Modrinth project page (https://modrinth.com/plugin/onejumpalljump).",
+            "Drop it into your plugins/ folder and restart.",
+            "Confirm your world is allowed: if worlds.mode is whitelist, your world must be listed in worlds.list.",
+            "Jump. The generated config.yml covers cooldowns, velocity tuning, trigger chance, particles, sound, broadcast titles and the world list - every key is documented in the bundled configuration reference page."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Commands"
+        },
+        {
+          "type": "paragraph",
+          "text": "/onejump stats - your tracked jumps. /onejump toggle - flip the plugin on or off. /onejump reload - re-read the config file. Full command and permission reference lives in the sidebar."
+        },
+        {
+          "type": "heading",
+          "text": "Where the detail lives"
+        },
+        {
+          "type": "paragraph",
+          "text": "The configuration reference walks through every key with defaults, while the gameplay page explains the exact trigger chain and launch math."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/ojaj (https://github.com/PotenFYR-Studios/ojaj)",
+            "Modrinth: modrinth.com/plugin/onejumpalljump (https://modrinth.com/plugin/onejumpalljump)"
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"
